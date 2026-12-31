@@ -1,0 +1,4 @@
+# Wrangler local. Mantener los mismos valores que en .env.
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"
+BETTER_AUTH_URL="http://localhost:5173"
+BETTER_AUTH_SECRET="replace-with-a-random-secret-of-at-least-32-characters"

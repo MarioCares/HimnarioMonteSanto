@@ -1,0 +1,23 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": {
+		"ignoreUnknown": true,
+		"includes": [
+			"**",
+			"!**/routeTree.gen.ts",
+			"!worker-configuration.d.ts",
+			"!drizzle/meta",
+			"!pnpm-lock.yaml",
+			"!dist",
+			"!.wrangler",
+			"!src/components/ui",
+			"!src/modules/identity/backend/persistence/auth.schema.ts"
+		]
+	},
+	"formatter": { "enabled": true, "indentStyle": "tab" },
+	"linter": { "enabled": true, "rules": { "preset": "recommended" } },
+	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"css": { "parser": { "tailwindDirectives": true } },
+	"javascript": { "formatter": { "quoteStyle": "double" } }
+}

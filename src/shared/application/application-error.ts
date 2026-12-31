@@ -1,0 +1,13 @@
+export type ApplicationErrorKind =
+	"not_found" | "conflict" | "unauthenticated" | "forbidden";
+
+export class ApplicationError extends Error {
+	constructor(
+		public readonly kind: ApplicationErrorKind,
+		public readonly code: string,
+		message: string,
+	) {
+		super(message);
+		this.name = "ApplicationError";
+	}
+}

@@ -1,0 +1,102 @@
+# Arquitectura técnica
+
+La referencia autocontenida para iniciar otros proyectos está en
+[ARQUITECTURA_BASE_WEB.md](../ARQUITECTURA_BASE_WEB.md). Este documento resume su aplicación local.
+
+## Decisión
+
+Monolito modular: una SPA React compilada por Vite y una API Hono en un Worker.
+Cloudflare Static Assets entrega `dist/`; `/api/*` se ejecuta primero en el Worker.
+La interfaz se renderiza en el cliente. No hay SSR, microservicios ni CORS entre
+la interfaz y su API en la topología prevista.
+
+## Stack
+
+TypeScript estricto, React, Vite, TanStack Router/Query, Axios, React Hook Form,
+Zod, Tailwind CSS, componentes locales con el patrón shadcn/ui y Radix UI,
+Hono, Better Auth, Drizzle ORM y Neon PostgreSQL por HTTP. Versiones exactas
+en `package.json` y resolución reproducible mediante `pnpm-lock.yaml`.
+`components.json` permite ampliar los componentes con la CLI de shadcn.
+
+## Módulos y dependencias
+
+Cada módulo crece en cinco áreas:
+
+- `domain`: entidades, objetos de valor y reglas puras.
+- `application`: casos de uso, entradas, salidas e interfaces (`ports`).
+- `contracts`: esquemas Zod y tipos de transporte compartidos por cliente y servidor.
+- `backend`: Hono, adaptadores, persistencia Drizzle, mappers y composición.
+- `frontend`: páginas, componentes, formularios, hooks y funciones de API.
+
+`domain` depende solo de dominio. `application` depende de aplicación/dominio.
+Los contratos no importan infraestructura ni modelos de dominio. Los adaptadores
+implementan los puertos; la composición inyecta implementaciones concretas.
+El frontend solo consume contratos y código de frontend. Las pruebas de arquitectura
+comprueban estos límites. No se crean carpetas sin implementación real.
+
+`app/backend` ensambla el Worker. `app/frontend` ensambla router, proveedores y caché.
+`shared` contiene piezas transversales y conserva las mismas fronteras.
+
+## Transporte y errores
+
+Éxito: `{ success: true, data }`.
+Error de negocio: `{ success: false, error: { code, message, details? } }`.
+Las capas puras no conocen códigos HTTP. La frontera Hono traduce errores:
+validación/dominio 400, sesión 401, permisos 403, ausencia 404, conflicto 409,
+configuración faltante 503 e incidentes imprevistos 500 sin detalles internos.
+Axios normaliza exactamente este contrato. Better Auth conserva su protocolo nativo
+porque su cliente oficial gestiona login, logout y sesiones.
+
+Campos opcionales: vacío se normaliza a `undefined`; `null` solo representa borrado
+si el contrato de una operación lo permite expresamente. Los contratos futuros deben
+componer validadores específicos de correo/fecha, además de normalizar.
+
+## Identidad
+
+Better Auth está encapsulado en `identity`. `BetterAuthProvider` convierte la sesión
+al modelo propio `AuthenticatedUser`. `requireAuth` obtiene la sesión y `requireRole`
+evalúa roles propios (`admin`, `member`). La configuración del servidor prohíbe que
+el registro asigne roles y deshabilita el registro público. El aprovisionamiento
+inicial es un comando local separado, sin ruta accesible desde el Worker.
+
+El layout protegido comprueba sesión; la API decide permisos. Al entrar, salir o
+cambiar de usuario se limpia TanStack Query. Las consultas privadas incluyen el
+identificador del usuario. Los endpoints de identidad responden con `Cache-Control: no-store`.
+Las redirecciones de login se restringen a rutas internas.
+
+## Datos y auditoría
+
+Cada módulo es dueño de su esquema en `backend/persistence`. El esquema global
+se compone en `shared/backend/database/schema.ts`. Drizzle usa Neon HTTP.
+El cliente se crea por solicitud que necesita identidad, no para salud ni archivos estáticos.
+
+Los listados futuros deben filtrar y paginar en SQL. El contrato admite entre 1 y
+100 elementos por página. Las restricciones de unicidad e integridad también deben
+existir en PostgreSQL; comprobar primero y escribir después no garantiza concurrencia.
+
+No se implementa un repositorio de auditoría todavía porque no hay escrituras de
+negocio. Cuando se incorporen, la operación y su auditoría deben ser atómicas.
+Con Neon HTTP, emplear un lote transaccional soportado por el driver cuando todas
+las escrituras puedan prepararse juntas. Si una operación necesita lecturas y
+decisiones dentro de una transacción interactiva, habrá que aprobar una decisión
+de arquitectura sobre el transporte antes de implementarla; no usar callbacks de
+transacción interactiva sobre Neon HTTP. No capturar errores de auditoría y continuar.
+
+## Pruebas y herramientas
+
+Unitarios junto al código; integración en `tests/integration`; utilidades en `tests/support`.
+Vitest usa Node y los componentes activan jsdom por archivo. Los tests HTTP utilizan
+sesiones simuladas, no Neon. No sustituyen una prueba real de login con una base configurada.
+
+Biome se ocupa del código propio. `routeTree.gen.ts`, `auth.schema.ts`, migraciones,
+tipos Wrangler y componentes base de UI se regeneran o personalizan deliberadamente.
+El precommit usa lint-staged y conserva el staging parcial. El prepush verifica tipos y tests.
+CI incluye Biome, pruebas, tipos, compilación SPA y empaquetado del Worker.
+
+## Fuentes de integración
+
+- [Hono y Better Auth](https://better-auth.com/docs/integrations/hono)
+- [Adaptador Drizzle](https://better-auth.com/docs/adapters/drizzle)
+- [Drizzle y Neon](https://orm.drizzle.team/docs/connect-neon)
+
+El código queda fijado a las versiones instaladas; la documentación externa puede evolucionar.

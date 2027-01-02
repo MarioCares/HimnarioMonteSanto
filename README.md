@@ -65,7 +65,7 @@ revisar su registro antes de reintentar. Este comando está destinado al aprovis
 - Caché remota aislada por sesión; autenticación y llamadas de negocio separadas.
 - Esquema y migración iniciales de identidad.
 - Pruebas unitarias, de componentes, de composición HTTP y de límites de arquitectura.
-- CI y workflow manual de despliegue; no se ha desplegado ningún recurso.
+- CI y workflow manual de despliegue para montesanto.cl; ver el estado en la guía de producción.
 
 El módulo de himnos define las tablas de himnos y categorías mediante una migración.
 La capa de aplicación permite crear, editar parcialmente, eliminar, obtener por ID y
@@ -83,3 +83,16 @@ las correcciones y el proceso para iniciar otros proyectos sin analizar otro rep
 Ver también [arquitectura del proyecto](docs/architecture.md) y [operación](docs/development.md).
 
 CRUD de categorías disponible: [contrato HTTP y caché](docs/categories-api.md).
+
+## Producción
+
+Publicado en **https://montesanto.cl**. Despliegue y login verificados; comandos para próximas publicaciones:
+
+```powershell
+pnpm production:secrets:prepare
+pnpm worker:production:check
+pnpm deploy:production
+```
+
+El despliegue requiere autenticación de Cloudflare y acceso a la zona del dominio.
+Secretos, workflow y comprobaciones: [guía de producción](docs/production.md).

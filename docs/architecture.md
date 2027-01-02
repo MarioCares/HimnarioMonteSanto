@@ -152,3 +152,13 @@ añade filtros explícitos de título/número y un caso de uso para listar etiqu
 únicas, buscadas y paginadas en SQL mediante un puerto propio. Las categorías
 conservan sus endpoints. No se calcula el catálogo de filtros descargando letras.
 Ver [himnario público](public-hymnal.md).
+
+## Producción
+
+Wrangler define un entorno production con el Worker himnario-montesanto, el Custom
+Domain montesanto.cl y BETTER_AUTH_URL=https://montesanto.cl. La SPA y la API
+comparten origen. Local usa otro nombre de Worker y origen localhost. DATABASE_URL
+y BETTER_AUTH_SECRET permanecen como secretos; el secreto de producción es distinto
+del local y estable entre despliegues. Se sube con código y assets mediante
+--secrets-file. Las migraciones del workflow manual requieren selección explícita.
+Ver [producción](production.md).

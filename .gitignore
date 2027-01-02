@@ -173,3 +173,6 @@ coverage/
 !.dev.vars.example
 .DS_Store
 Thumbs.db
+
+# Secretos de despliegue: nunca versionar ni copiar a dist/
+.secrets.*.json

@@ -75,3 +75,45 @@ describe("authentication origin validation behind the Vite proxy", () => {
 		expect(await response.json()).toMatchObject({ code: "INVALID_ORIGIN" });
 	});
 });
+
+describe("production authentication", () => {
+	const productionEnv = { ...env, BETTER_AUTH_URL: "https://montesanto.cl" };
+	it("uses the canonical HTTPS origin and secure host-only cookies", async () => {
+		const auth = createAuth(createDb(env.DATABASE_URL), productionEnv);
+		const context = await auth.$context;
+		expect(auth.options.trustedOrigins).toEqual(["https://montesanto.cl"]);
+		expect(context.authCookies.sessionToken.name).toMatch(/^__Secure-/);
+		expect(context.authCookies.sessionToken.attributes).toMatchObject({
+			secure: true,
+			httpOnly: true,
+			sameSite: "lax",
+			path: "/",
+		});
+		expect(context.authCookies.sessionToken.attributes.domain).toBeUndefined();
+	});
+	it.each([
+		"https://montesanto.cl",
+		"http://localhost:5173",
+		"https://www.montesanto.cl",
+	])("validates production origin %s", async (origin) => {
+		const auth = betterAuth({
+			...createAuth(createDb(env.DATABASE_URL), productionEnv).options,
+			advanced: { disableOriginCheck: false, disableCSRFCheck: false },
+			logger: { disabled: true },
+		});
+		const response = await auth.handler(
+			new Request("https://montesanto.cl/api/v1/auth/sign-out", {
+				method: "POST",
+				headers: {
+					Origin: origin,
+					Cookie: "origin-test=1",
+					"Content-Type": "application/json",
+				},
+				body: "{}",
+			}),
+		);
+		expect(response.status).toBe(
+			origin === "https://montesanto.cl" ? 200 : 403,
+		);
+	});
+});

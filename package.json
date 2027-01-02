@@ -26,7 +26,10 @@
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
 		"auth:generate": "auth generate --config ./src/modules/identity/backend/auth/auth.cli.ts --output ./src/modules/identity/backend/persistence/auth.schema.ts --yes",
-		"user:create": "tsx --env-file=.env src/modules/identity/backend/scripts/create-user.ts"
+		"user:create": "tsx --env-file=.env src/modules/identity/backend/scripts/create-user.ts",
+		"worker:production:check": "wrangler deploy --env production --dry-run --outdir .wrangler/dry-run-production",
+		"production:secrets:prepare": "tsx src/app/backend/scripts/production-secrets.ts",
+		"deploy:production": "pnpm check && pnpm build && wrangler deploy --env production --secrets-file .secrets.production.json"
 	},
 	"dependencies": {
 		"@better-auth/drizzle-adapter": "1.7.32",

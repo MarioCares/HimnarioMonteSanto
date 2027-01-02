@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "himnario-montesanto",
+	"name": "himnario-montesanto-local",
 	"main": "src/app/backend/worker.ts",
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": ["nodejs_compat"],
@@ -11,7 +11,31 @@
 		"run_worker_first": ["/api/*"]
 	},
 	"secrets": {
-		"required": ["DATABASE_URL", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET"]
+		"required": ["DATABASE_URL", "BETTER_AUTH_SECRET"]
 	},
-	"observability": { "enabled": true }
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		"BETTER_AUTH_URL": "http://localhost:5173"
+	},
+	"env": {
+		"production": {
+			"name": "himnario-montesanto",
+			"workers_dev": false,
+			"preview_urls": false,
+			"routes": [
+				{
+					"pattern": "montesanto.cl",
+					"custom_domain": true
+				}
+			],
+			"vars": {
+				"BETTER_AUTH_URL": "https://montesanto.cl"
+			},
+			"secrets": {
+				"required": ["DATABASE_URL", "BETTER_AUTH_SECRET"]
+			}
+		}
+	}
 }

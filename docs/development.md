@@ -41,21 +41,19 @@ que sigue ejecutándose durante el despliegue (expandir, migrar y después retir
 
 ## Despliegue
 
-Se incluye un workflow manual `Desplegar` que solo admite la rama `main`.
-Primero valida y compila, después aplica migraciones y finalmente despliega.
-No hay despliegues automáticos durante esta fase inicial.
+Producción se configura con `--env production` para **https://montesanto.cl**.
+Ver la [guía de producción](production.md) para autenticación de Cloudflare,
+secretos, dominio, comandos locales y workflow manual de GitHub.
 
-Preparación necesaria antes del primer despliegue:
+BETTER_AUTH_URL es una variable pública del entorno; DATABASE_URL y
+BETTER_AUTH_SECRET son secretos de runtime. `pnpm production:secrets:prepare`
+prepara un archivo local ignorado y `pnpm deploy:production` valida, compila y
+despliega con ese archivo. No se ejecutan migraciones en este comando.
 
-- Crear el entorno `production` del repositorio y, si se desea, revisores requeridos.
-- Definir sus secretos `DATABASE_URL`, `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
-- Configurar en Cloudflare los secretos del Worker `DATABASE_URL`, `BETTER_AUTH_URL`
-  y `BETTER_AUTH_SECRET` mediante `wrangler secret put` o el panel.
-- Usar como `BETTER_AUTH_URL` el origen HTTPS definitivo de la aplicación.
-- Aprovisionar el usuario inicial en la base correspondiente.
-
-El workflow no escribe secretos de runtime en archivos ni los incluye en el bundle.
-`pnpm worker:check` solo prepara un bundle local; no publica ni aplica migraciones.
+El workflow `Desplegar` admite main y el environment production; sus migraciones
+son optativas y están desactivadas por defecto. Dry-run no publica cambios ni
+comprueba credenciales remotas. La publicación requiere una sesión de Cloudflare
+vigente y acceso a la zona del dominio.
 
 ## Verificación real de autenticación
 

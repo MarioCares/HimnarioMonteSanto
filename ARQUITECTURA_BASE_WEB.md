@@ -520,7 +520,7 @@ Producción, configuración base de Wrangler:
 		"run_worker_first": ["/api/*"]
 	},
 	"secrets": {
-		"required": ["DATABASE_URL", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET"]
+		"required": ["DATABASE_URL", "BETTER_AUTH_SECRET"]
 	},
 	"observability": { "enabled": true }
 }
@@ -631,11 +631,12 @@ CI en push y pull requests a `main`:
 5. Empaquetar Worker mediante dry-run.
 
 Despliegue inicial **manual**, mediante `workflow_dispatch`, limitado a `main` y al
-entorno `production` de GitHub. Validar y compilar antes de migrar; migrar antes de
-publicar el Worker y sus assets. Serializar despliegues para evitar migraciones simultáneas.
+entorno `production` de GitHub. Validar y compilar antes de migrar; aplicar migraciones
+solo si se seleccionan explícitamente, antes de publicar el Worker y sus assets.
+Serializar despliegues para evitar migraciones simultáneas.
 
-- GitHub: `DATABASE_URL`, `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
-- Worker: `DATABASE_URL`, `BETTER_AUTH_URL` HTTPS definitivo y `BETTER_AUTH_SECRET` propio.
+- GitHub: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
+- Worker: secretos `DATABASE_URL` y `BETTER_AUTH_SECRET` propio; `BETTER_AUTH_URL` como variable pública con el origen HTTPS definitivo.
 - Observabilidad habilitada, sin incorporar secretos a logs.
 - Dry-run no despliega ni aplica migraciones.
 - Crear usuarios, aplicar migraciones remotas o publicar recursos requiere autorización
@@ -828,3 +829,23 @@ explícitamente al DTO. Los textos con formato conservan sus espacios y saltos. 
 error de guardado mantiene abierto el editor con sus valores. Usar diálogos accesibles
 para editar y confirmar borrados. Los catálogos de selección se buscan y paginan;
 no asumir que los primeros 100 registros representan todas las opciones.
+
+### Separación local/producción en Workers
+
+Definir un entorno Wrangler production con nombre explícito de Worker, origen HTTPS
+y rutas de dominio. Mantener otro nombre y origen para la configuración local, de
+modo que un comando sin --env production no sobrescriba el Worker de producción.
+La URL de autenticación es una variable pública; conexión y secreto son secretos
+de runtime. Declarar los bindings no heredables en cada entorno y regenerar tipos.
+
+Preparar secretos en un JSON local ignorado o un archivo temporal del runner,
+con una lista explícita de claves permitidas. Mantener el secreto de autenticación
+de producción estable, distinto del local, sin imprimirlo ni subirlo al bundle.
+Usar --secrets-file cuando la versión instalada de Wrangler lo soporte para incluir
+secretos y código en la misma publicación, también en el primer despliegue.
+
+Configurar el dominio canónico como Custom Domain en una zona propia activa;
+comprobar asociaciones/DNS previos antes de aplicar. No inventar una URL de cuenta
+workers.dev. Si solo se usa dominio propio, desactivar workers.dev y previews.
+Comprobar HTTPS, SPA profunda, API/Neon y login completo después de publicar.
+Un dry-run no confirma publicación, DNS, certificado ni acceso a la cuenta.

@@ -14,6 +14,7 @@ const statuses = {
 } as const;
 
 export function handleHttpError(error: Error, c: Context) {
+	c.header("Cache-Control", "no-store");
 	if (error instanceof EnvironmentError) {
 		return c.json(
 			failure(

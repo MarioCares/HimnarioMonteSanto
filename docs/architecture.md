@@ -88,7 +88,17 @@ Las tablas `hymns` y `categories` pertenecen al módulo `hymns`. La entidad vali
 el contenido; cinco casos de uso cubren crear, editar parcialmente, eliminar,
 obtener por ID y listar. Los repositorios se inyectan mediante puertos de aplicación.
 La composición `createHymnUseCases(db)` conecta las implementaciones Drizzle y
-asigna UUID mediante una función inyectada. No hay aún rutas HTTP para estas operaciones.
+asigna UUID mediante una función inyectada. Las rutas `/api/v1/hymns` consumen estos
+casos de uso mediante servicios inyectados. GET es público; POST, PATCH y DELETE
+requieren sesión y rol admin antes de validar entradas. Los contratos HTTP usan Zod,
+rechazan campos desconocidos y mantienen la letra sin normalizar sus espacios.
+Ver el [contrato HTTP](hymns-api.md).
+
+Los GET públicos tienen caché de Cloudflare durante 60 segundos y ETag/304. El cliente
+revalida mediante `max-age=0`; los accesos con cookies o autorización omiten la caché.
+Una revisión por centro de datos invalida todas las variantes tras escrituras exitosas.
+No hay purga global: fuera de ese centro, o ante fallos, rige la caducidad de 60 segundos.
+La caché es infraestructura HTTP y no altera dominio, casos de uso ni el esquema SQL.
 
 El listado filtra y pagina en PostgreSQL; devuelve un total antes de paginar.
 La eliminación es física. El número original admite null; la página conserva
@@ -113,3 +123,12 @@ CI incluye Biome, pruebas, tipos, compilación SPA y empaquetado del Worker.
 - [Drizzle y Neon](https://orm.drizzle.team/docs/connect-neon)
 
 El código queda fijado a las versiones instaladas; la documentación externa puede evolucionar.
+
+## CRUD de categorías
+
+`createCategoryUseCases(db)` compone crear, renombrar, eliminar, consultar y listar
+categorías dentro del módulo de himnos. Los repositorios garantizan la traducción
+de unicidad y FK a conflictos de aplicación. Las rutas públicas de lectura y las
+escrituras para admin usan contratos estrictos y caché GET de 60 segundos.
+El middleware de caché es compartido; las revisiones de categorías e himnos son
+independientes. Ver [API de categorías](categories-api.md).

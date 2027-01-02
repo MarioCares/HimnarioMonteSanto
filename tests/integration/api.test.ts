@@ -18,6 +18,20 @@ const member: AuthenticatedUser = {
 };
 function setup(user: AuthenticatedUser | null = null) {
 	const services: AppServices = {
+		categories: {
+			createCategory: { execute: vi.fn() },
+			updateCategory: { execute: vi.fn() },
+			deleteCategory: { execute: vi.fn() },
+			getCategory: { execute: vi.fn() },
+			listCategories: { execute: vi.fn() },
+		},
+		hymns: {
+			createHymn: { execute: vi.fn() },
+			updateHymn: { execute: vi.fn() },
+			deleteHymn: { execute: vi.fn() },
+			getHymn: { execute: vi.fn() },
+			listHymns: { execute: vi.fn() },
+		},
 		sessions: { getCurrentUser: vi.fn().mockResolvedValue(user) },
 		handleAuth: vi.fn(
 			async () =>

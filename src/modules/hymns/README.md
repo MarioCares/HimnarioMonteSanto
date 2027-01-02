@@ -58,9 +58,28 @@ La composición de infraestructura se obtiene con `createHymnUseCases(db)` en
 `backend/composition/hymns.composition.ts`. Los IDs se generan en esa frontera;
 la PK también mantiene su default para inserciones directas en PostgreSQL.
 
-Todavía no hay endpoints ni pantallas de administración. Los futuros handlers
-deberán aplicar autorización antes de ejecutar operaciones de escritura.
+## Endpoints HTTP
+
+La API `/api/v1/hymns` permite listar y consultar por ID públicamente. POST, PATCH
+y DELETE requieren una sesión con rol admin y ejecutan los casos de uso existentes.
+POST devuelve 201 y Location; PATCH devuelve 200; DELETE devuelve 204 sin cuerpo.
+Los contratos validan JSON, UUID, campos editables y filtros antes del caso de uso.
+Los GET públicos usan caché de Cloudflare con TTL de 60 segundos y ETag/304.
+Las peticiones con cookies o autorización leen datos frescos. Las escrituras exitosas
+invalidan por revisión la caché del centro de datos; en otros centros rige el TTL.
+Ver la [documentación HTTP](../../../docs/hymns-api.md).
+
+Todavía no hay pantallas de administración de himnos.
 No se han definido ni precargado categorías concretas o letras del PDF.
 
 Los listados futuros deberán filtrar y paginar en PostgreSQL; las escrituras
 auditables se persistirán de forma atómica según la arquitectura del proyecto.
+
+## CRUD de categorías
+
+`createCategoryUseCases(db)` compone crear, renombrar, eliminar, consultar y listar
+categorías dentro del módulo de himnos. Los repositorios garantizan la traducción
+de unicidad y FK a conflictos de aplicación. Las rutas públicas de lectura y las
+escrituras para admin usan contratos estrictos y caché GET de 60 segundos.
+El middleware de caché es compartido; las revisiones de categorías e himnos son
+independientes. Ver [API de categorías](../../../docs/categories-api.md).

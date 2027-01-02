@@ -20,6 +20,12 @@ Una respuesta de salud correcta no implica que las migraciones estén aplicadas.
 Sin credenciales, la portada y el health funcionan; los servicios que necesitan
 persistencia responden 503 con un mensaje de configuración.
 
+## API de himnos
+
+La [API HTTP](hymns-api.md) expone GET del listado y GET por ID de forma pública.
+POST, PATCH y DELETE requieren sesión de administrador. El cuerpo de POST/PATCH
+debe ser JSON. Las pruebas HTTP usan casos de uso reales y repositorios en memoria.
+
 ## Esquema y migraciones
 
 1. Cambiar configuración de identidad si corresponde.
@@ -62,3 +68,5 @@ sesiones de la prueba.
 
 Los tests automatizados no usan credenciales ni bases remotas. No incluyen aún
 una suite E2E de navegador ni pruebas de persistencia contra Neon.
+
+CRUD de categorías disponible: [contrato HTTP y caché](categories-api.md).

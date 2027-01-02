@@ -69,8 +69,9 @@ revisar su registro antes de reintentar. Este comando está destinado al aprovis
 
 El módulo de himnos define las tablas de himnos y categorías mediante una migración.
 La capa de aplicación permite crear, editar parcialmente, eliminar, obtener por ID y
-listar himnos con paginación y filtros. Todavía no hay contenido importado, endpoints
-ni pantallas para esas operaciones.
+listar himnos con paginación y filtros. La [API HTTP de himnos](docs/hymns-api.md)
+ofrece lecturas públicas con caché HTTP de 60 segundos y escrituras protegidas para administradores.
+Todavía no hay contenido importado ni pantallas de administración de himnos.
 Ver el [modelo de persistencia](src/modules/hymns/README.md).
 No hay usuarios de muestra, credenciales compartidas ni datos precargados.
 
@@ -78,3 +79,5 @@ La [base técnica y arquitectura reutilizable](ARQUITECTURA_BASE_WEB.md) reúne 
 las correcciones y el proceso para iniciar otros proyectos sin analizar otro repositorio.
 
 Ver también [arquitectura del proyecto](docs/architecture.md) y [operación](docs/development.md).
+
+CRUD de categorías disponible: [contrato HTTP y caché](docs/categories-api.md).

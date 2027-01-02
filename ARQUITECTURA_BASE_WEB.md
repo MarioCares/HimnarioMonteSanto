@@ -348,6 +348,16 @@ Configuración base comprobada: `staleTime` de cinco minutos, sin refetch autom�
 recuperar foco, hasta un reintento en consultas salvo errores 4xx y cero reintentos
 automáticos en mutaciones.
 
+### Caché HTTP de recursos públicos, cuando se habilite
+
+La caché del servidor es independiente de TanStack Query. Cachear solo respuestas
+públicas exitosas y separar rutas, filtros y paginación. Usar ETag/304 y mantener
+fuera de la caché compartida credenciales, escrituras y errores. En la implementación
+de himnos se usa Cloudflare Cache API con TTL de 60 segundos, navegador obligado
+a revalidar e invalidación por revisión tras escrituras. La invalidación de Cache API
+es por centro de datos y de mejor esfuerzo, no una purga global. Documentar el tiempo
+máximo de contenido antiguo y mantener operativa la aplicación si falla la caché.
+
 ### HTTP, formularios y UI
 
 - Única instancia Axios en `shared/frontend/http/api-client.ts`.
@@ -779,3 +789,18 @@ Fuentes oficiales de consulta opcional para revisar compatibilidad y comportamie
 Esas páginas pueden evolucionar. Las reglas adoptadas y el inventario validado de este
 documento constituyen la referencia; ante una actualización, comprobar la documentación
 de la versión elegida y ejecutar las verificaciones correspondientes.
+
+### Catálogos relacionados y caché compartida
+
+Los catálogos pequeños también tienen casos de uso y contratos estrictos; no se
+exponen repositorios directamente desde las rutas. Mantener un catálogo dentro del
+módulo dueño de sus tablas cuando comparta su ciclo de vida. Traducir restricciones
+PostgreSQL por código y nombre de constraint, incluyendo errores envueltos en cause,
+a conflictos de aplicación; no depender solo de comprobaciones previas a escribir.
+
+Compartir el middleware técnico de caché en `shared/backend/http` y configurar
+namespace, nombre de caché y cabecera por recurso. Invalidar cada recurso después
+de escrituras exitosas. Si una respuesta incluye datos derivados de otro recurso,
+considerar también esa dependencia al invalidar; si solo incluye su FK, una edición
+del nombre relacionado no cambia la respuesta. La invalidación de Cache API es local
+al centro de datos y de mejor esfuerzo; documentar siempre el TTL residual.

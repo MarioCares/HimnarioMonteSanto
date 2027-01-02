@@ -1,3 +1,4 @@
+import { betterAuth } from "better-auth";
 import { describe, expect, it } from "vitest";
 import type { RuntimeBindings } from "@/app/backend/env";
 import { createDb } from "@/shared/backend/database/db";
@@ -24,5 +25,53 @@ describe("identity configuration", () => {
 		});
 		expect(auth.options.emailAndPassword?.disableSignUp).toBe(false);
 		expect(auth.options.emailAndPassword?.autoSignIn).toBe(false);
+	});
+});
+
+describe("authentication origin validation behind the Vite proxy", () => {
+	it("accepts the configured frontend origin even when the Worker host differs", async () => {
+		// Better Auth omite estas comprobaciones por defecto en modo test.
+		const auth = betterAuth({
+			...createAuth(createDb(env.DATABASE_URL), env).options,
+			advanced: { disableOriginCheck: false, disableCSRFCheck: false },
+			logger: { disabled: true },
+		});
+		const response = await auth.handler(
+			new Request("http://127.0.0.1:8787/api/v1/auth/sign-out", {
+				method: "POST",
+				headers: {
+					Cookie: "origin-test=1",
+					Origin: "http://localhost:5173",
+					"Content-Type": "application/json",
+				},
+				body: "{}",
+			}),
+		);
+		expect(response.status).toBe(200);
+	});
+	it.each([
+		"http://127.0.0.1:5173",
+		"http://localhost:8787",
+		"https://untrusted.example",
+	])("rejects a different origin: %s", async (origin) => {
+		// Better Auth omite estas comprobaciones por defecto en modo test.
+		const auth = betterAuth({
+			...createAuth(createDb(env.DATABASE_URL), env).options,
+			advanced: { disableOriginCheck: false, disableCSRFCheck: false },
+			logger: { disabled: true },
+		});
+		const response = await auth.handler(
+			new Request("http://127.0.0.1:8787/api/v1/auth/sign-out", {
+				method: "POST",
+				headers: {
+					Cookie: "origin-test=1",
+					Origin: origin,
+					"Content-Type": "application/json",
+				},
+				body: "{}",
+			}),
+		);
+		expect(response.status).toBe(403);
+		expect(await response.json()).toMatchObject({ code: "INVALID_ORIGIN" });
 	});
 });

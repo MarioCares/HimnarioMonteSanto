@@ -55,3 +55,69 @@
 		text-transform: uppercase;
 	}
 }
+
+@layer components {
+	.admin-tab {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.65rem 1rem;
+		border-radius: 0.65rem;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		font-weight: 500;
+	}
+	.admin-tab:hover,
+	.admin-tab-active {
+		background: var(--primary);
+		color: var(--primary-foreground);
+	}
+	.admin-table {
+		width: 100%;
+		border-collapse: collapse;
+		text-align: left;
+		font-size: 0.875rem;
+	}
+	.admin-table th {
+		padding: 1rem 1.25rem;
+		background: var(--muted);
+		color: var(--muted-foreground);
+		font-size: 0.7rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+	.admin-table td {
+		padding: 1rem 1.25rem;
+		border-top: 1px solid var(--border);
+		overflow-wrap: anywhere;
+		max-width: 28rem;
+	}
+	.admin-table tbody tr:hover {
+		background: var(--background);
+	}
+	.admin-select,
+	.admin-textarea {
+		width: 100%;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background: var(--card);
+		padding: 0.65rem 0.75rem;
+		font: inherit;
+		font-size: 0.875rem;
+	}
+	.admin-textarea {
+		resize: vertical;
+		min-height: 5rem;
+	}
+	.admin-select:focus-visible,
+	.admin-textarea:focus-visible,
+	.admin-tab:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+	.admin-select[aria-invalid="true"],
+	.admin-textarea[aria-invalid="true"] {
+		border-color: var(--destructive);
+	}
+}

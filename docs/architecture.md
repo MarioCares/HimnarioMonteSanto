@@ -132,3 +132,13 @@ de unicidad y FK a conflictos de aplicación. Las rutas públicas de lectura y l
 escrituras para admin usan contratos estrictos y caché GET de 60 segundos.
 El middleware de caché es compartido; las revisiones de categorías e himnos son
 independientes. Ver [API de categorías](categories-api.md).
+
+## Interfaz de administración
+
+Rutas anidadas bajo `_authenticated/admin` separan la comprobación de sesión del
+guard de administrador, que consulta el usuario actual en el servidor. El layout
+reactivo comprueba también el ID de sesión y revalida el rol. Los componentes de
+`hymns/frontend` consumen contratos mediante Axios y hooks TanStack Query por usuario.
+Formularios con React Hook Form/Zod convierten entradas de UI a DTO sin modificar
+el formato de la letra. Radix Dialog gestiona los editores y confirmaciones.
+Ver [interfaz de administración](admin-ui.md).

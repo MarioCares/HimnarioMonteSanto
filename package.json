@@ -10,7 +10,7 @@
 	},
 	"scripts": {
 		"dev": "concurrently -k -n worker,web \"pnpm dev:worker\" \"pnpm dev:web\"",
-		"dev:web": "vite --host 127.0.0.1 --port 5173 --strictPort",
+		"dev:web": "vite --host localhost --port 5173 --strictPort",
 		"dev:worker": "wrangler dev --ip 127.0.0.1 --port 8787",
 		"routes:generate": "tsr generate",
 		"typecheck": "pnpm routes:generate && tsc --noEmit",

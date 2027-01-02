@@ -70,3 +70,23 @@ Los tests automatizados no usan credenciales ni bases remotas. No incluyen aún
 una suite E2E de navegador ni pruebas de persistencia contra Neon.
 
 CRUD de categorías disponible: [contrato HTTP y caché](categories-api.md).
+
+## Administración
+
+Con `pnpm dev`, iniciar sesión y abrir Mi cuenta → Administrar himnario.
+Las rutas son `/admin/himnos` y `/admin/categorias`. La cuenta debe tener rol admin;
+un miembro no puede abrir el layout ni ejecutar escrituras en la API.
+Ver [operación de la interfaz](admin-ui.md).
+
+## Login: Invalid origin / 403 FORBIDDEN
+
+`BETTER_AUTH_URL` en `.env` y `.dev.vars` usa `http://localhost:5173`.
+El comando `pnpm dev:web` anuncia ese mismo origen. Abrir
+`http://localhost:5173/login`; `http://127.0.0.1:5173` es otro origen para el navegador.
+El puerto 8787 es del Worker y no es la dirección de acceso habitual a la interfaz.
+
+Si Vite estaba abierto con el comando anterior, detener `pnpm dev` y volver a
+ejecutarlo para aplicar el cambio. Mantener el mismo host durante login y navegación;
+las cookies son propias de cada host. Si cambia el origen del proyecto, actualizar
+ambos archivos de entorno y reiniciar el Worker. En producción usar el origen HTTPS
+definitivo. La validación de origen permanece activa y no se añaden comodines.

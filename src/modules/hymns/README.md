@@ -69,7 +69,8 @@ Las peticiones con cookies o autorización leen datos frescos. Las escrituras ex
 invalidan por revisión la caché del centro de datos; en otros centros rige el TTL.
 Ver la [documentación HTTP](../../../docs/hymns-api.md).
 
-Todavía no hay pantallas de administración de himnos.
+Las pantallas de administración están en `/admin/himnos` y `/admin/categorias`.
+Ver la [guía de administración](../../../docs/admin-ui.md).
 No se han definido ni precargado categorías concretas o letras del PDF.
 
 Los listados futuros deberán filtrar y paginar en PostgreSQL; las escrituras

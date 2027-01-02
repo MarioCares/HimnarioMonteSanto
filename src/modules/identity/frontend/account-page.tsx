@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "./auth-client";
@@ -72,6 +72,11 @@ export function AccountPage({ userId }: { userId: string }) {
 						</dd>
 					</div>
 				</dl>
+			)}
+			{user.data?.role === "admin" && (
+				<Button asChild className="mr-3 mt-6">
+					<Link to="/admin/himnos">Administrar himnario</Link>
+				</Button>
 			)}
 			{error && (
 				<p role="alert" className="my-4 text-destructive">

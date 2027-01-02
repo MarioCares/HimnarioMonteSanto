@@ -498,6 +498,10 @@ Navegador → http://localhost:5173 → Vite
 - `pnpm dev` inicia ambos procesos con `concurrently`; si uno termina, se detiene el otro.
 - Vite y Wrangler escuchan en loopback; Vite usa puerto estricto 5173.
 - Usar `localhost:5173` en el navegador para coincidir con `BETTER_AUTH_URL`.
+- El comando de Vite debe anunciar ese mismo host (`--host localhost`); no publicar
+  `127.0.0.1` como URL de acceso si Better Auth solo confía en `localhost`. El origen
+  incluye protocolo, host y puerto. Ante `Invalid origin`, alinear estas URLs antes
+  de ampliar orígenes de confianza; mantener activa la validación de origen.
 - El frontend consume URLs relativas, sin fijar el puerto del backend.
 - Wrangler ejecuta el backend en el runtime local de Workers.
 
@@ -804,3 +808,23 @@ de escrituras exitosas. Si una respuesta incluye datos derivados de otro recurso
 considerar también esa dependencia al invalidar; si solo incluye su FK, una edición
 del nombre relacionado no cambia la respuesta. La invalidación de Cache API es local
 al centro de datos y de mejor esfuerzo; documentar siempre el TTL residual.
+
+### Interfaz de administración de catálogos
+
+Usar rutas anidadas para sesión y rol, comprobando el rol mediante el endpoint de
+usuario actual antes de entrar. Mantener una frontera reactiva para cambios de
+sesión; no mostrar contenido del usuario anterior durante una transición. La API
+autoriza cada escritura independientemente de la interfaz.
+
+Separar funciones HTTP, hooks de consultas/mutaciones, formularios y páginas. Las
+claves privadas de TanStack Query contienen el ID del usuario y los filtros/IDs del
+recurso. Cancelar GET mediante AbortSignal y limpiar caché al cambiar de sesión.
+Después de una escritura invalidar también selectores y detalles relacionados.
+Los GET administrativos pueden solicitar no-store para evitar vistas públicas
+rezagadas tras una escritura.
+
+Formularios usan React Hook Form y Zod; los valores de controles se convierten
+explícitamente al DTO. Los textos con formato conservan sus espacios y saltos. Un
+error de guardado mantiene abierto el editor con sus valores. Usar diálogos accesibles
+para editar y confirmar borrados. Los catálogos de selección se buscan y paginan;
+no asumir que los primeros 100 registros representan todas las opciones.

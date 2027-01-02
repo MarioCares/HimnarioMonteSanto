@@ -27,6 +27,8 @@ export const updateHymnBodySchema = createHymnBodySchema
 export const listHymnsQuerySchema = z.strictObject({
 	...paginationSchema.shape,
 	search: z.string().trim().optional(),
+	title: z.string().trim().optional(),
+	originalNumber: z.coerce.number().int().min(1).max(2_147_483_647).optional(),
 	categoryId: uuid.optional(),
 	tags: z.array(tag).optional(),
 });

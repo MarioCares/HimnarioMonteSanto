@@ -53,6 +53,11 @@ function setup(open?: OpenHymnCache) {
 		},
 		handleAuth: vi.fn(() => new Response()),
 		hymns: {
+			listHymnTags: {
+				execute: vi
+					.fn()
+					.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 }),
+			},
 			createHymn: new CreateHymnUseCase(repository, categories, () => HYMN_ID),
 			updateHymn: new UpdateHymnUseCase(repository, categories),
 			deleteHymn: new DeleteHymnUseCase(repository),
@@ -320,5 +325,25 @@ describe("hymn HTTP cache", () => {
 		} finally {
 			log.mockRestore();
 		}
+	});
+});
+
+describe("public tag cache invalidation", () => {
+	it("caches tags and invalidates the tag list after a hymn write", async () => {
+		const { app, services } = setup();
+		const first = await app.request(`${base}/tags`, undefined, env);
+		expect(first.headers.get("X-Hymn-Cache")).toBe("MISS");
+		const second = await app.request(`${base}/tags`, undefined, env);
+		expect(second.headers.get("X-Hymn-Cache")).toBe("HIT");
+		expect(services.hymns.listHymnTags.execute).toHaveBeenCalledTimes(1);
+		expect(
+			(await app.request(base, write("POST", hymnInput()), env)).status,
+		).toBe(201);
+		expect(
+			(await app.request(`${base}/tags`, undefined, env)).headers.get(
+				"X-Hymn-Cache",
+			),
+		).toBe("MISS");
+		expect(services.hymns.listHymnTags.execute).toHaveBeenCalledTimes(2);
 	});
 });

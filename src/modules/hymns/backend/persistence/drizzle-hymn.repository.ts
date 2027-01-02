@@ -1,16 +1,22 @@
-import { and, arrayContains, asc, count, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, eq, ilike, or, sql } from "drizzle-orm";
 import type { Database } from "@/shared/backend/database/db";
 import { CategoryNotFoundError } from "../../application/errors/category-not-found.error";
 import type {
 	HymnListQuery,
 	HymnRepository,
 } from "../../application/ports/hymn.repository";
+import type {
+	HymnTagListQuery,
+	HymnTagRepository,
+} from "../../application/ports/hymn-tag.repository";
 import type { Hymn } from "../../domain/entities/hymn.entity";
 import { isHymnCategoryConstraintViolation } from "./category-constraint";
 import { toDomainHymn, toPersistenceHymn } from "./hymn.mapper";
 import { hymns } from "./hymns.schema";
 
-export class DrizzleHymnRepository implements HymnRepository {
+export class DrizzleHymnRepository
+	implements HymnRepository, HymnTagRepository
+{
 	constructor(private readonly db: Database) {}
 
 	async create(hymn: Hymn): Promise<void> {
@@ -60,7 +66,19 @@ export class DrizzleHymnRepository implements HymnRepository {
 				? or(ilike(hymns.title, pattern), ilike(hymns.lyrics, pattern))
 				: undefined,
 			query.categoryId ? eq(hymns.categoryId, query.categoryId) : undefined,
-			query.tags.length ? arrayContains(hymns.tags, query.tags) : undefined,
+			query.originalNumber === undefined
+				? undefined
+				: eq(hymns.originalNumber, query.originalNumber),
+			query.title
+				? ilike(
+						sql`regexp_replace(${hymns.title}, '[[:space:]]+', ' ', 'g')`,
+						`%${query.title.replace(/[\\%_]/g, "\\$&")}%`,
+					)
+				: undefined,
+			...query.tags.map(
+				(tag) =>
+					sql`exists (select 1 from unnest(${hymns.tags}) as hymn_tag(value) where lower(btrim(hymn_tag.value)) = ${tag})`,
+			),
 		);
 		const [rows, totals] = await this.db.batch([
 			this.db
@@ -75,6 +93,26 @@ export class DrizzleHymnRepository implements HymnRepository {
 		return { items: rows.map(toDomainHymn), total: totals[0]?.total ?? 0 };
 	}
 
+	async listTags(
+		query: HymnTagListQuery,
+	): Promise<{ items: string[]; total: number }> {
+		const source = sql`(select distinct lower(btrim(tag.value)) as name from ${hymns} cross join lateral unnest(${hymns.tags}) as tag(value) where btrim(tag.value) <> '') as hymn_tags`;
+		const name = sql<string>`hymn_tags.name`;
+		const where = query.search
+			? ilike(name, `%${query.search.replace(/[\\%_]/g, "\\$&")}%`)
+			: undefined;
+		const [rows, totals] = await this.db.batch([
+			this.db
+				.select({ name })
+				.from(source)
+				.where(where)
+				.orderBy(asc(name))
+				.limit(query.pageSize)
+				.offset((query.page - 1) * query.pageSize),
+			this.db.select({ total: count() }).from(source).where(where),
+		]);
+		return { items: rows.map((row) => row.name), total: totals[0]?.total ?? 0 };
+	}
 	private rethrowPersistenceError(error: unknown): never {
 		if (isHymnCategoryConstraintViolation(error))
 			throw new CategoryNotFoundError();

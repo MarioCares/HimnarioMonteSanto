@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as HimnarioRouteImport } from './routes/himnario'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCuentaRouteImport } from './routes/_authenticated/cuenta'
+import { Route as HimnarioIndexRouteImport } from './routes/himnario/index'
+import { Route as HimnarioHymnIdRouteImport } from './routes/himnario/$hymnId'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminCategoriasRouteImport } from './routes/_authenticated/admin/categorias'
 import { Route as AuthenticatedAdminHimnosRouteImport } from './routes/_authenticated/admin/himnos'
@@ -25,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HimnarioRoute = HimnarioRouteImport.update({
+  id: '/himnario',
+  path: '/himnario',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -41,6 +49,16 @@ const AuthenticatedCuentaRoute = AuthenticatedCuentaRouteImport.update({
   id: '/cuenta',
   path: '/cuenta',
   getParentRoute: () => AuthenticatedRoute,
+} as any)
+const HimnarioIndexRoute = HimnarioIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => HimnarioRoute,
+} as any)
+const HimnarioHymnIdRoute = HimnarioHymnIdRouteImport.update({
+  id: '/$hymnId',
+  path: '/$hymnId',
+  getParentRoute: () => HimnarioRoute,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
@@ -62,9 +80,12 @@ const AuthenticatedAdminHimnosRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/himnario': typeof HimnarioRouteWithChildren
   '/login': typeof LoginRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/cuenta': typeof AuthenticatedCuentaRoute
+  '/himnario/$hymnId': typeof HimnarioHymnIdRoute
+  '/himnario/': typeof HimnarioIndexRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/admin/himnos': typeof AuthenticatedAdminHimnosRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -73,6 +94,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/cuenta': typeof AuthenticatedCuentaRoute
+  '/himnario/$hymnId': typeof HimnarioHymnIdRoute
+  '/himnario': typeof HimnarioIndexRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/admin/himnos': typeof AuthenticatedAdminHimnosRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -81,9 +104,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/himnario': typeof HimnarioRouteWithChildren
   '/login': typeof LoginRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/cuenta': typeof AuthenticatedCuentaRoute
+  '/himnario/$hymnId': typeof HimnarioHymnIdRoute
+  '/himnario/': typeof HimnarioIndexRoute
   '/_authenticated/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/_authenticated/admin/himnos': typeof AuthenticatedAdminHimnosRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -92,9 +118,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/himnario'
     | '/login'
     | '/admin'
     | '/cuenta'
+    | '/himnario/$hymnId'
+    | '/himnario/'
     | '/admin/categorias'
     | '/admin/himnos'
     | '/admin/'
@@ -103,6 +132,8 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/cuenta'
+    | '/himnario/$hymnId'
+    | '/himnario'
     | '/admin/categorias'
     | '/admin/himnos'
     | '/admin'
@@ -110,9 +141,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/himnario'
     | '/login'
     | '/_authenticated/admin'
     | '/_authenticated/cuenta'
+    | '/himnario/$hymnId'
+    | '/himnario/'
     | '/_authenticated/admin/categorias'
     | '/_authenticated/admin/himnos'
     | '/_authenticated/admin/'
@@ -121,6 +155,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  HimnarioRoute: typeof HimnarioRouteWithChildren
   LoginRoute: typeof LoginRoute
 }
 
@@ -138,6 +173,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/himnario': {
+      id: '/himnario'
+      path: '/himnario'
+      fullPath: '/himnario'
+      preLoaderRoute: typeof HimnarioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -160,6 +202,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/cuenta'
       preLoaderRoute: typeof AuthenticatedCuentaRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/himnario/': {
+      id: '/himnario/'
+      path: '/'
+      fullPath: '/himnario/'
+      preLoaderRoute: typeof HimnarioIndexRouteImport
+      parentRoute: typeof HimnarioRoute
+    }
+    '/himnario/$hymnId': {
+      id: '/himnario/$hymnId'
+      path: '/$hymnId'
+      fullPath: '/himnario/$hymnId'
+      preLoaderRoute: typeof HimnarioHymnIdRouteImport
+      parentRoute: typeof HimnarioRoute
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -214,9 +270,24 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface HimnarioRouteChildren {
+  HimnarioHymnIdRoute: typeof HimnarioHymnIdRoute
+  HimnarioIndexRoute: typeof HimnarioIndexRoute
+}
+
+const HimnarioRouteChildren: HimnarioRouteChildren = {
+  HimnarioHymnIdRoute: HimnarioHymnIdRoute,
+  HimnarioIndexRoute: HimnarioIndexRoute,
+}
+
+const HimnarioRouteWithChildren = HimnarioRoute._addFileChildren(
+  HimnarioRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  HimnarioRoute: HimnarioRouteWithChildren,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

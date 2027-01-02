@@ -192,3 +192,13 @@ repositorios en memoria y sesiones simuladas. Verifica el ciclo CRUD, lecturas p
 Estas pruebas no escriben en Neon. Se mantienen las validaciones de arquitectura.
 
 Comprobar cambios con `pnpm check`, `pnpm build` y `pnpm worker:check`.
+
+## Consultas del catálogo público
+
+El listado admite `originalNumber` (entero positivo exacto) y `title` (texto parcial
+sin distinguir mayúsculas), combinables con categoría y etiquetas. `search` conserva
+la búsqueda por título/letra de administración. Las etiquetas se comparan en SQL
+con `lower(btrim(...))` para incluir valores importados con capitalización distinta.
+GET `/api/v1/hymns/tags` lista etiquetas distintas con `page`, `pageSize` y `search`;
+responde con items de texto, total, page y pageSize. Es público y comparte la caché
+de himnos, incluida invalidación tras escrituras. Ver [interfaz pública](public-hymnal.md).

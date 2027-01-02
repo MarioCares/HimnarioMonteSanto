@@ -62,12 +62,63 @@ describe("hymn SQL queries", () => {
 		for (const query of queries) {
 			const sql = query.toSQL();
 			expect(sql.sql).toContain(" ilike ");
-			expect(sql.sql).toContain(" @> ");
+			expect(sql.sql).toContain("unnest");
+			expect(sql.sql).toContain("lower(btrim(");
+			expect(sql.params).toContain("servicio");
 			expect(sql.params).toContain(
 				`%100${slash}%${slash}_${slash}${slash}done%`,
 			);
 		}
 		expect(queries[0]?.toSQL().sql).toContain("order by");
 		expect(queries[0]?.toSQL().params.slice(-2)).toEqual([5, 5]);
+	});
+});
+
+describe("public catalogue SQL", () => {
+	it("filters exact number, literal title and every normalized tag in rows and count", async () => {
+		const db = createDb("postgresql://test:test@localhost/test");
+		const batch = vi.spyOn(db, "batch").mockResolvedValue([[], [{ total: 0 }]]);
+		await new DrizzleHymnRepository(db).list({
+			page: 1,
+			pageSize: 20,
+			search: "",
+			title: "A%_",
+			originalNumber: 7,
+			tags: ["todas", "otra"],
+		});
+		const queries = batch.mock.calls[0]?.[0] as unknown as {
+			toSQL(): { sql: string; params: unknown[] };
+		}[];
+		for (const query of queries) {
+			const compiled = query.toSQL();
+			expect(compiled.sql.match(/unnest/g)).toHaveLength(2);
+			expect(compiled.sql).toContain("regexp_replace(");
+			expect(compiled.sql).toContain('"original_number" =');
+			expect(compiled.params).toEqual(
+				expect.arrayContaining([7, "todas", "otra", String.raw`%A\%\_%`]),
+			);
+			expect(compiled.sql).not.toContain('"lyrics" ilike');
+		}
+	});
+	it("lists distinct normalized tags with SQL filtering and pagination", async () => {
+		const db = createDb("postgresql://test:test@localhost/test");
+		const batch = vi
+			.spyOn(db, "batch")
+			.mockResolvedValue([[{ name: "todas" }], [{ total: 1 }]]);
+		expect(
+			await new DrizzleHymnRepository(db).listTags({
+				search: "To",
+				page: 2,
+				pageSize: 10,
+			}),
+		).toEqual({ items: ["todas"], total: 1 });
+		const queries = batch.mock.calls[0]?.[0] as unknown as {
+			toSQL(): { sql: string; params: unknown[] };
+		}[];
+		for (const query of queries) {
+			expect(query.toSQL().sql).toContain("distinct lower(btrim(");
+			expect(query.toSQL().params).toContain("%To%");
+		}
+		expect(queries[0]?.toSQL().params.slice(-2)).toEqual([10, 10]);
 	});
 });

@@ -51,6 +51,11 @@ function setup(user: AuthenticatedUser | null = null) {
 		sessions: { getCurrentUser: vi.fn().mockResolvedValue(user) },
 		handleAuth: vi.fn(() => new Response()),
 		hymns: {
+			listHymnTags: {
+				execute: vi
+					.fn()
+					.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 }),
+			},
 			createHymn: new CreateHymnUseCase(repository, categories, () => HYMN_ID),
 			updateHymn: new UpdateHymnUseCase(repository, categories),
 			deleteHymn: new DeleteHymnUseCase(repository),
@@ -371,5 +376,62 @@ describe("hymn HTTP API", () => {
 		expect(apiErrorSchema.parse(await unconfigured.json()).error.code).toBe(
 			"SERVICE_UNAVAILABLE",
 		);
+	});
+});
+
+describe("public title, number and tag HTTP reads", () => {
+	it("searches exact number and title anonymously", async () => {
+		const { app, repository, services } = setup();
+		await repository.create(
+			makeHymn({ title: "Registro público", originalNumber: 7 }),
+		);
+		await repository.create(
+			makeHymn(
+				{ title: "Otra", originalNumber: 70, lyrics: "Registro público" },
+				OTHER_HYMN_ID,
+			),
+		);
+		const numbered = await app.request(
+			`${base}?originalNumber=7`,
+			undefined,
+			env,
+		);
+		expect(
+			hymnListResponseSchema
+				.parse(await numbered.json())
+				.data.items.map((item) => item.originalNumber),
+		).toEqual([7]);
+		const titled = await app.request(`${base}?title=Registro`, undefined, env);
+		expect(hymnListResponseSchema.parse(await titled.json()).data.total).toBe(
+			1,
+		);
+		expect(services.sessions.getCurrentUser).not.toHaveBeenCalled();
+	});
+	it("serves the tag catalogue before the UUID detail route and caches it", async () => {
+		const { app, services } = setup();
+		const response = await app.request(`${base}/tags`, undefined, env);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			success: true,
+			data: { items: [] },
+		});
+		expect(response.headers.get("ETag")).toBeTruthy();
+		expect(services.sessions.getCurrentUser).not.toHaveBeenCalled();
+	});
+	it.each([
+		"originalNumber=0",
+		"originalNumber=1.5",
+		"originalNumber=7&originalNumber=8",
+		"originalNumber=abc",
+	])("validates number query %s", async (query) => {
+		expect(
+			(await setup().app.request(`${base}?${query}`, undefined, env)).status,
+		).toBe(400);
+	});
+	it("validates tag-list pagination", async () => {
+		expect(
+			(await setup().app.request(`${base}/tags?pageSize=101`, undefined, env))
+				.status,
+		).toBe(400);
 	});
 });

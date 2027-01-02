@@ -90,3 +90,9 @@ ejecutarlo para aplicar el cambio. Mantener el mismo host durante login y navega
 las cookies son propias de cada host. Si cambia el origen del proyecto, actualizar
 ambos archivos de entorno y reiniciar el Worker. En producción usar el origen HTTPS
 definitivo. La validación de origen permanece activa y no se añaden comodines.
+
+## Catálogo público
+
+Abrir `http://localhost:5173/himnario` con `pnpm dev`. No necesita sesión.
+Ver [rutas, filtros y lector](public-hymnal.md). Las comprobaciones contra Neon
+pueden hacerse con GET sin crear usuarios ni cambiar datos.

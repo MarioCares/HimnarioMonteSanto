@@ -72,7 +72,8 @@ La capa de aplicación permite crear, editar parcialmente, eliminar, obtener por
 listar himnos con paginación y filtros. La [API HTTP de himnos](docs/hymns-api.md)
 ofrece lecturas públicas con caché HTTP de 60 segundos y escrituras protegidas para administradores.
 La administración de himnos y categorías está en `/admin/himnos` y `/admin/categorias`,
-con acceso para administradores desde Mi cuenta. Todavía no hay contenido importado.
+con acceso para administradores desde Mi cuenta. El catálogo público está en `/himnario`, con búsqueda por número o título, filtros
+por categoría/etiquetas y lector de letras sin iniciar sesión. Ver [guía pública](docs/public-hymnal.md).
 Ver el [modelo de persistencia](src/modules/hymns/README.md).
 No hay usuarios de muestra, credenciales compartidas ni datos precargados.
 

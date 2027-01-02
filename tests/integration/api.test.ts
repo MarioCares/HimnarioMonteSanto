@@ -26,6 +26,11 @@ function setup(user: AuthenticatedUser | null = null) {
 			listCategories: { execute: vi.fn() },
 		},
 		hymns: {
+			listHymnTags: {
+				execute: vi
+					.fn()
+					.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 }),
+			},
 			createHymn: { execute: vi.fn() },
 			updateHymn: { execute: vi.fn() },
 			deleteHymn: { execute: vi.fn() },

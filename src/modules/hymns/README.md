@@ -71,7 +71,9 @@ Ver la [documentación HTTP](../../../docs/hymns-api.md).
 
 Las pantallas de administración están en `/admin/himnos` y `/admin/categorias`.
 Ver la [guía de administración](../../../docs/admin-ui.md).
-No se han definido ni precargado categorías concretas o letras del PDF.
+Los registros del PDF se importaron por separado en la base configurada; no se
+incluyen letras reales en el repositorio. El catálogo y lector públicos están en
+`/himnario`; ver [guía pública](../../../docs/public-hymnal.md).
 
 Los listados futuros deberán filtrar y paginar en PostgreSQL; las escrituras
 auditables se persistirán de forma atómica según la arquitectura del proyecto.

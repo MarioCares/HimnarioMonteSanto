@@ -46,7 +46,10 @@ export function useCatalogMutation<T>(
 	return useMutation({
 		mutationFn,
 		onSuccess: async () => {
-			await client.invalidateQueries({ queryKey: catalogKey(userId) });
+			await Promise.all([
+				client.invalidateQueries({ queryKey: catalogKey(userId) }),
+				client.invalidateQueries({ queryKey: ["public-hymnal"] }),
+			]);
 		},
 		onError: async (error) => {
 			if (

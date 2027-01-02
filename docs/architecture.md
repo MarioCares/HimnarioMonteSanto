@@ -142,3 +142,13 @@ reactivo comprueba también el ID de sesión y revalida el rol. Los componentes 
 Formularios con React Hook Form/Zod convierten entradas de UI a DTO sin modificar
 el formato de la letra. Radix Dialog gestiona los editores y confirmaciones.
 Ver [interfaz de administración](admin-ui.md).
+
+## Catálogo y lector públicos
+
+Las rutas `/himnario` y `/himnario/:hymnId` no usan guards de sesión. El módulo
+`hymns/frontend` separa cliente HTTP y hooks públicos de los administrativos;
+conserva filtros en la URL y usa consultas públicas con frescura de 60 s. La API
+añade filtros explícitos de título/número y un caso de uso para listar etiquetas
+únicas, buscadas y paginadas en SQL mediante un puerto propio. Las categorías
+conservan sus endpoints. No se calcula el catálogo de filtros descargando letras.
+Ver [himnario público](public-hymnal.md).

@@ -61,6 +61,13 @@ export class InMemoryHymnRepository implements HymnRepository {
 				return (
 					(!query.categoryId || data.categoryId === query.categoryId) &&
 					query.tags.every((tag) => data.tags.includes(tag)) &&
+					(query.originalNumber === undefined ||
+						data.originalNumber === query.originalNumber) &&
+					(!query.title ||
+						data.title
+							.replace(/\s+/g, " ")
+							.toLocaleLowerCase("es")
+							.includes(query.title.toLocaleLowerCase("es"))) &&
 					`${data.title} ${data.lyrics}`
 						.toLocaleLowerCase("es")
 						.includes(query.search.toLocaleLowerCase("es"))

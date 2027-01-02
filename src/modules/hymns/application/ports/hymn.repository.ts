@@ -5,6 +5,8 @@ export type HymnListQuery = {
 	pageSize: number;
 	search: string;
 	categoryId?: string;
+	originalNumber?: number;
+	title?: string;
 	tags: string[];
 };
 export interface HymnRepository {

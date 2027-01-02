@@ -4,7 +4,7 @@ import { BookOpen } from "lucide-react";
 export function SiteHeader() {
 	return (
 		<header className="border-b border-border">
-			<div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
+			<div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
 				<Link
 					to="/"
 					className="flex items-center gap-3"
@@ -15,15 +15,25 @@ export function SiteHeader() {
 					</span>
 					<span className="text-base font-semibold tracking-tight">
 						MonteSanto
-						<span className="ml-2 text-xs font-normal text-muted-foreground">
+						<span className="ml-2 hidden text-xs font-normal text-muted-foreground sm:inline">
 							Himnario
 						</span>
 					</span>
 				</Link>
-				<nav aria-label="Navegación principal">
+				<nav
+					aria-label="Navegación principal"
+					className="flex items-center gap-4 sm:gap-6"
+				>
+					<Link
+						to="/himnario"
+						search={{ q: "", tags: [], page: 1 }}
+						className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+					>
+						Himnario
+					</Link>
 					<Link
 						to="/cuenta"
-						className="text-sm font-medium underline-offset-4 hover:underline"
+						className="whitespace-nowrap text-sm font-medium underline-offset-4 hover:underline"
 					>
 						Mi cuenta
 					</Link>

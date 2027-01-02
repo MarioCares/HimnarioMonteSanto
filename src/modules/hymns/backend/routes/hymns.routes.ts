@@ -10,6 +10,7 @@ import {
 	listHymnsQuerySchema,
 	updateHymnBodySchema,
 } from "../../contracts/hymn.contracts";
+import { listHymnTagsQuerySchema } from "../../contracts/hymn-tag.contracts";
 import {
 	createHymnReadCache,
 	type HymnReadCache,
@@ -31,6 +32,18 @@ export function createHymnRoutes(cache: HymnReadCache = createHymnReadCache()) {
 		return c.json(success(result));
 	});
 
+	hymnRoutes.get("/tags", cache.read, async (c) => {
+		const params = Object.fromEntries(
+			Object.entries(c.req.queries()).map(([key, values]) => [
+				key,
+				values?.length === 1 ? values[0] : values,
+			]),
+		);
+		const query = listHymnTagsQuerySchema.parse(params);
+		return c.json(
+			success(await c.get("services").hymns.listHymnTags.execute(query)),
+		);
+	});
 	hymnRoutes.get("/:id", cache.read, async (c) => {
 		const params = hymnIdParamsSchema.parse(c.req.param());
 		const hymn = await c.get("services").hymns.getHymn.execute(params);

@@ -38,6 +38,11 @@ function setup(user: AuthenticatedUser | null = admin) {
 	const services: AppServices = {
 		categories: categoryCases(repository),
 		hymns: {
+			listHymnTags: {
+				execute: vi
+					.fn()
+					.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 }),
+			},
 			createHymn: { execute: vi.fn() },
 			updateHymn: { execute: vi.fn() },
 			deleteHymn: { execute: vi.fn() },

@@ -14,12 +14,12 @@ function HomePage() {
 					<span className="text-primary">MonteSanto.</span>
 				</h1>
 				<p className="mt-7 max-w-md text-lg leading-relaxed text-muted-foreground">
-					Un espacio para la alabanza y la comunidad. Estamos preparando nuestro
-					himnario digital.
+					Un espacio para la alabanza y la comunidad. Encuentra nuestros himnos
+					y consulta sus letras cuando quieras.
 				</p>
 				<Button asChild className="mt-9">
-					<Link to="/login" search={{}}>
-						Ingresar
+					<Link to="/himnario" search={{ q: "", tags: [], page: 1 }}>
+						Explorar himnario
 						<ArrowUpRight size={17} aria-hidden="true" />
 					</Link>
 				</Button>

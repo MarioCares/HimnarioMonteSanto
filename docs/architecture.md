@@ -74,13 +74,26 @@ Los listados futuros deben filtrar y paginar en SQL. El contrato admite entre 1 
 100 elementos por página. Las restricciones de unicidad e integridad también deben
 existir en PostgreSQL; comprobar primero y escribir después no garantiza concurrencia.
 
-No se implementa un repositorio de auditoría todavía porque no hay escrituras de
-negocio. Cuando se incorporen, la operación y su auditoría deben ser atómicas.
+No se implementa todavía un repositorio de auditoría. Cuando una operación de
+negocio exija auditoría, ambos cambios deberán persistirse de forma atómica.
 Con Neon HTTP, emplear un lote transaccional soportado por el driver cuando todas
 las escrituras puedan prepararse juntas. Si una operación necesita lecturas y
 decisiones dentro de una transacción interactiva, habrá que aprobar una decisión
 de arquitectura sobre el transporte antes de implementarla; no usar callbacks de
 transacción interactiva sobre Neon HTTP. No capturar errores de auditoría y continuar.
+
+## Módulo de himnos
+
+Las tablas `hymns` y `categories` pertenecen al módulo `hymns`. La entidad valida
+el contenido; cinco casos de uso cubren crear, editar parcialmente, eliminar,
+obtener por ID y listar. Los repositorios se inyectan mediante puertos de aplicación.
+La composición `createHymnUseCases(db)` conecta las implementaciones Drizzle y
+asigna UUID mediante una función inyectada. No hay aún rutas HTTP para estas operaciones.
+
+El listado filtra y pagina en PostgreSQL; devuelve un total antes de paginar.
+La eliminación es física. El número original admite null; la página conserva
+la página inicial del documento. La auditoría de estas escrituras no está implementada.
+Ver el [modelo y los casos de uso](../src/modules/hymns/README.md).
 
 ## Pruebas y herramientas
 

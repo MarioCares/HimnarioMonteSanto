@@ -67,7 +67,11 @@ revisar su registro antes de reintentar. Este comando está destinado al aprovis
 - Pruebas unitarias, de componentes, de composición HTTP y de límites de arquitectura.
 - CI y workflow manual de despliegue; no se ha desplegado ningún recurso.
 
-El módulo de himnos todavía no implementa modelo, contenido ni operaciones.
+El módulo de himnos define las tablas de himnos y categorías mediante una migración.
+La capa de aplicación permite crear, editar parcialmente, eliminar, obtener por ID y
+listar himnos con paginación y filtros. Todavía no hay contenido importado, endpoints
+ni pantallas para esas operaciones.
+Ver el [modelo de persistencia](src/modules/hymns/README.md).
 No hay usuarios de muestra, credenciales compartidas ni datos precargados.
 
 La [base técnica y arquitectura reutilizable](ARQUITECTURA_BASE_WEB.md) reúne las decisiones,
